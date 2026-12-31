@@ -1,32 +1,44 @@
 # Spark and Scala Data Engineering
 
-Small, runnable ETL examples using Apache Spark. The repository currently includes a Scala Spark JDBC pipeline and a PySpark equivalent.
+Small, runnable ETL examples using Apache Spark. The repository includes two Scala Spark projects and a PySpark JDBC pipeline.
 
 ## Projects
 
 | Project | Entry point | Source | Destination |
 |---|---|---|---|
-| Scala Spark ETL | `scala-spark-etl/src/main/scala/ETLFlow.scala` | CSV | MySQL through JDBC |
-| PySpark ETL | `etl_flow.py` | CSV | SQL database through JDBC; configure the driver and URL for your database |
+| Scala Spark JDBC ETL | `scala-spark-etl/src/main/scala/ETLFlow.scala` | Orders CSV | MySQL through JDBC |
+| Customer ETL | `customer-etl/src/main/scala/CustomerETL.scala` | Customer CSV with an explicit schema | Cleaned customers and city summary in Parquet |
+| PySpark JDBC ETL | `etl_flow.py` | Orders CSV | SQL database through JDBC; configure the driver and URL |
 
-Both flows read a CSV with a header, normalize column names, trim string values, cast `customer_id` and `order_amount`, discard invalid or non-positive orders, remove duplicates, and write the result using the selected mode.
+The JDBC examples normalize column names, trim strings, validate order fields, remove duplicates, and write using a selected mode. The customer example validates customer records, fills missing cities with `Unknown`, aggregates spend by city, and writes two Parquet datasets.
 
 ## Sample data
 
-The root-level `data.csv` contains five customer order rows. Column names such as `Customer ID` are normalized to `customer_id`.
+- Root-level `data.csv`: five customer order rows for the JDBC examples.
+- `customer-etl/data/customers.csv`: sample customer records for the Customer ETL.
 
 ## Requirements
 
-- Java and sbt for the Scala project
+- Java and sbt for the Scala projects
 - Python and PySpark for the Python project
-- A reachable SQL database and its JDBC driver
-- Database and table permissions for the configured user
+- A reachable SQL database and its JDBC driver for the JDBC examples
 
-The Scala build is in `scala-spark-etl/build.sbt`. The Python script accepts a JDBC driver class through `--driver`; pass the driver JAR to Spark with `--jars`.
+Each Scala project has its own `build.sbt`. The Python script accepts a JDBC driver class through `--driver`; pass the driver JAR to Spark with `--jars`.
+
+## Run the Customer ETL
+
+From the repository root:
+
+```powershell
+Set-Location customer-etl
+sbt 'run data/customers.csv output'
+```
+
+The first argument is the input CSV path and the second is the output directory. Both are optional; the application defaults to `customer-etl/data/customers.csv` and `customer-etl/output` when run from the repository root. The output directory contains `clean_customers` and `city_summary` Parquet datasets. Writes use overwrite mode.
 
 ## Configure database credentials
 
-Set these environment variables in the shell where Spark runs:
+The JDBC examples read these variables in the shell where Spark runs:
 
 - `DB_URL`: JDBC connection URL
 - `DB_USER`: database username
@@ -40,9 +52,9 @@ $env:DB_USER = 'etl_user'
 $env:DB_PASSWORD = 'your-password'
 ```
 
-Keep real credentials out of source control. These examples use the environment at runtime.
+Keep real credentials out of source control. The Customer ETL writes local Parquet output and does not use database credentials.
 
-## Run the Scala ETL
+## Run the Scala JDBC ETL
 
 From the repository root:
 
@@ -51,9 +63,9 @@ Set-Location scala-spark-etl
 sbt 'run ../data.csv public.cleaned_orders append'
 ```
 
-The Scala application uses the MySQL JDBC driver class `com.mysql.cj.jdbc.Driver`. Update the JDBC URL and table name for your database. Supported write modes are `append`, `overwrite`, `error`, and `ignore`.
+The Scala JDBC application uses the MySQL driver class `com.mysql.cj.jdbc.Driver`. Update the JDBC URL and table name for your database. Supported write modes are `append`, `overwrite`, `error`, and `ignore`.
 
-## Run the PySpark ETL
+## Run the PySpark JDBC ETL
 
 Install PySpark and provide the JDBC driver JAR for your database. Example for PostgreSQL:
 
@@ -66,6 +78,6 @@ Adjust the JAR name, JDBC URL, table, and driver class to match your database.
 
 ## Notes
 
-- The destination table must be accessible to the configured database user.
+- JDBC destinations must be accessible to the configured database user.
 - Spark's JDBC writer sends the credentials to the database connection. Use a secret manager or protected runtime environment for production deployments.
-- The sample CSV is intentionally small. For production workloads, review schema enforcement, data quality rules, table creation, retry behavior, and secret management for your environment.
+- The sample data is intentionally small. For production workloads, review data quality rules, schema evolution, retry behavior, output retention, and secret management for your environment.
