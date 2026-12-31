@@ -1,0 +1,7 @@
+customer_id,name,email,city,age,spend
+1001,Asha Kumar,asha@example.com,Chennai,29,1250.50
+1002,Ravi Patel,ravi@example.com,Mumbai,34,850.00
+1003,Meera Singh,meera@example.com,Bengaluru,27,2100.75
+1004,Arjun Rao,arjun@example.com,Hyderabad,42,640.25
+1005,Neha Shah,neha@example.com,,31,1799.99
+1006,Kiran Das,kiran@example.com,Chennai,0,200.00
