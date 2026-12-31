@@ -6,7 +6,7 @@ This repository contains two standalone Apache Spark data engineering projects. 
 
 | Project | Entry point | Input | Outputs |
 |---|---|---|---|
-| Banking Customer Data Engineering | `banking-customer-etl/src/main/scala/BankingCustomerETL.scala` | 100,000 synthetic banking customer records | Clean customer data, city portfolio summary, and credit risk summary in Parquet |
+| Banking Customer Data Engineering | `banking-customer-data-engineering/src/main/scala/BankingCustomerETL.scala` | 100,000 synthetic banking customer records | Clean customer data, city portfolio summary, and credit risk summary in Parquet |
 | Telecom Customer Data Engineering | `telecom-customer-data-engineering/src/main/scala/TelecomCustomerETL.scala` | 1,000 fictional telecom customer records with intentional quality issues | Customer and business analytics in partitioned Parquet, plus a CSV quality report |
 
 ## Banking Customer Data Engineering
@@ -16,7 +16,7 @@ The Scala DataFrame pipeline cleans and validates customer, account, credit, and
 The committed CSV contains 100,000 synthetic records. To regenerate it from the project directory:
 
 ```powershell
-Set-Location banking-customer-etl
+Set-Location banking-customer-data-engineering
 powershell -ExecutionPolicy Bypass -File .\scripts\generate_banking_customers.ps1
 ```
 
