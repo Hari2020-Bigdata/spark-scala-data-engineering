@@ -9,9 +9,12 @@ Small, runnable ETL examples using Apache Spark. The repository includes a synth
 | Scala Spark JDBC ETL | `scala-spark-etl/src/main/scala/ETLFlow.scala` | Orders CSV | MySQL through JDBC |
 | Customer ETL | `customer-etl/src/main/scala/CustomerETL.scala` | Customer CSV with an explicit schema | Cleaned customers and city summary in Parquet |
 | Banking Customer ETL | `banking-customer-etl/src/main/scala/BankingCustomerETL.scala` | 100,000 synthetic banking customer rows | Cleaned customers, city portfolio, and credit risk Parquet summaries |
+| Telecom Customer ETL | `telecom-customer-data-engineering/src/main/scala/TelecomCustomerETL.scala` | 1,000 synthetic telecom customer rows with intentional quality issues | Customer and business analytics in partitioned Parquet, plus a CSV quality report |
 | PySpark JDBC ETL | `etl_flow.py` | Orders CSV | SQL database through JDBC; configure the driver and URL |
 
 The banking example uses Spark DataFrame DSL transformations to clean records, derive credit utilization, debt-to-income ratios, and risk tiers, then aggregate portfolio summaries. Its generated dataset is synthetic and contains no real customer information.
+
+The telecom example uses Scala Spark DataFrame DSL transformations to standardize and validate customer data, derive tenure and usage segments, calculate city and plan analytics, rank customers with window functions, and report data quality metrics. Its 1,000-row dataset is fictional and includes deliberate duplicates and invalid values for ETL practice.
 
 The JDBC examples normalize column names, trim strings, validate order fields, remove duplicates, and write using a selected mode. The customer example validates customer records, fills missing cities with `Unknown`, aggregates spend by city, and writes two Parquet datasets.
 
@@ -20,6 +23,7 @@ The JDBC examples normalize column names, trim strings, validate order fields, r
 - Root-level `data.csv`: five customer order rows for the JDBC examples.
 - `customer-etl/data/customers.csv`: sample customer records for the Customer ETL.
 - `banking-customer-etl/data/banking_customers.csv`: 100,000 reproducible synthetic banking records.
+- `telecom-customer-data-engineering/data/customers.csv`: 1,000 fictional telecom records with deliberate data-quality issues.
 
 ## Requirements
 
