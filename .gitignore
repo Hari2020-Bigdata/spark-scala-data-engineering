@@ -1,0 +1,7 @@
+**/.bsp/
+**/.bloop/
+**/project/target/
+**/target/
+**/output/
+**/spark-warehouse/
+*.log

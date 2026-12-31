@@ -1,6 +1,6 @@
 # Spark and Scala Data Engineering
 
-Small, runnable ETL examples using Apache Spark. The repository includes two Scala Spark projects and a PySpark JDBC pipeline.
+Small, runnable ETL examples using Apache Spark. The repository includes a synthetic banking portfolio pipeline, a customer Parquet pipeline, and JDBC examples in Scala and PySpark.
 
 ## Projects
 
@@ -8,7 +8,10 @@ Small, runnable ETL examples using Apache Spark. The repository includes two Sca
 |---|---|---|---|
 | Scala Spark JDBC ETL | `scala-spark-etl/src/main/scala/ETLFlow.scala` | Orders CSV | MySQL through JDBC |
 | Customer ETL | `customer-etl/src/main/scala/CustomerETL.scala` | Customer CSV with an explicit schema | Cleaned customers and city summary in Parquet |
+| Banking Customer ETL | `banking-customer-etl/src/main/scala/BankingCustomerETL.scala` | 100,000 synthetic banking customer rows | Cleaned customers, city portfolio, and credit risk Parquet summaries |
 | PySpark JDBC ETL | `etl_flow.py` | Orders CSV | SQL database through JDBC; configure the driver and URL |
+
+The banking example uses Spark DataFrame DSL transformations to clean records, derive credit utilization, debt-to-income ratios, and risk tiers, then aggregate portfolio summaries. Its generated dataset is synthetic and contains no real customer information.
 
 The JDBC examples normalize column names, trim strings, validate order fields, remove duplicates, and write using a selected mode. The customer example validates customer records, fills missing cities with `Unknown`, aggregates spend by city, and writes two Parquet datasets.
 
@@ -16,6 +19,7 @@ The JDBC examples normalize column names, trim strings, validate order fields, r
 
 - Root-level `data.csv`: five customer order rows for the JDBC examples.
 - `customer-etl/data/customers.csv`: sample customer records for the Customer ETL.
+- `banking-customer-etl/data/banking_customers.csv`: 100,000 reproducible synthetic banking records.
 
 ## Requirements
 
@@ -34,7 +38,26 @@ Set-Location customer-etl
 sbt 'run data/customers.csv output'
 ```
 
-The first argument is the input CSV path and the second is the output directory. Both are optional; the application defaults to `customer-etl/data/customers.csv` and `customer-etl/output` when run from the repository root. The output directory contains `clean_customers` and `city_summary` Parquet datasets. Writes use overwrite mode.
+The first argument is the input CSV path and the second is the output directory. The output directory contains `clean_customers` and `city_summary` Parquet datasets. Writes use overwrite mode.
+
+## Run the Banking Customer ETL
+
+The committed CSV has 100,000 rows generated with a fixed seed. To regenerate it from the project folder:
+
+```powershell
+Set-Location banking-customer-etl
+powershell -ExecutionPolicy Bypass -File .\scripts\generate_banking_customers.ps1
+```
+
+Run the Spark DataFrame DSL pipeline:
+
+```powershell
+sbt 'run data/banking_customers.csv output'
+```
+
+The pipeline validates and normalizes customer, account, credit, and loan fields; calculates credit utilization and debt-to-income ratios; assigns a risk tier; and writes `cleaned_customers`, `city_portfolio_summary`, and `credit_risk_summary` Parquet datasets. Output writes use overwrite mode. The generator accepts `-Rows`, `-Seed`, and `-OutputPath` parameters.
+
+The data is for engineering practice only. Names are generated from fixed lists and email addresses use the reserved `.invalid` domain. It does not represent real customers or accounts.
 
 ## Configure database credentials
 
